@@ -1,0 +1,64 @@
+CREATE TABLE IF NOT EXISTS usuarios (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(150) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  telefone VARCHAR(40) DEFAULT '',
+  senha VARCHAR(255) NOT NULL,
+  tipo_usuario ENUM('admin', 'funcionario') NOT NULL DEFAULT 'funcionario',
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS clientes (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tipo_cliente ENUM('fisica', 'juridica') NOT NULL,
+  nome VARCHAR(190) NOT NULL,
+  cpf VARCHAR(40) DEFAULT '',
+  cnpj VARCHAR(40) DEFAULT '',
+  telefone VARCHAR(40) DEFAULT '',
+  email VARCHAR(190) DEFAULT '',
+  endereco TEXT,
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS servicos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  tipo_servico VARCHAR(190) NOT NULL,
+  tipo_veiculo VARCHAR(40) NOT NULL DEFAULT 'carro',
+  descricao TEXT,
+  valor_base DECIMAL(12, 2) NOT NULL DEFAULT 0,
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS vendas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT UNSIGNED NOT NULL,
+  servico_id INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  valor DECIMAL(12, 2) NOT NULL DEFAULT 0,
+  status_pagamento ENUM('pago', 'pendente', 'atrasado') NOT NULL DEFAULT 'pendente',
+  data_venda DATE NOT NULL,
+  data_vencimento DATE NOT NULL,
+  data_pagamento DATE NULL,
+  placa_veiculo VARCHAR(20) DEFAULT '',
+  nome_veiculo VARCHAR(120) DEFAULT '',
+  modelo_veiculo VARCHAR(120) DEFAULT '',
+  observacoes TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_vendas_clientes FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_vendas_servicos FOREIGN KEY (servico_id) REFERENCES servicos(id) ON DELETE RESTRICT,
+  CONSTRAINT fk_vendas_usuarios FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT
+);
+
+CREATE TABLE IF NOT EXISTS despesas (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  descricao VARCHAR(190) DEFAULT '',
+  categoria VARCHAR(120) NOT NULL,
+  valor DECIMAL(12, 2) NOT NULL DEFAULT 0,
+  data_cadastro DATE NULL,
+  data_despesa DATE NOT NULL,
+  observacoes TEXT,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

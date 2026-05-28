@@ -1,0 +1,16 @@
+{
+  "name": "sistema-gestao-vistoria-backend",
+  "version": "1.0.0",
+  "description": "Backend do MVP Sistema de Gestao de Vistoria com Express e MySQL.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "mysql2": "^3.22.0"
+  }
+}

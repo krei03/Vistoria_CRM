@@ -1,0 +1,58 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: sistema_vistoria
+      MYSQL_USER: crmuser
+      MYSQL_PASSWORD: crmpass
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - db_data:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./backend-crm-main
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend-crm-main/.env.example
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_USER: crmuser
+      DB_PASSWORD: crmpass
+      DB_NAME: sistema_vistoria
+      FRONTEND_URL: http://localhost
+      JWT_SECRET: docker-secret
+      SEED_DEFAULT_USERS: "true"
+      SEED_ADMIN_EMAIL: admin@vistoria.com
+      SEED_ADMIN_PASSWORD: admin123
+      SEED_FUNC_EMAIL: funcionario@vistoria.com
+      SEED_FUNC_PASSWORD: func123
+    ports:
+      - "3000:3000"
+
+  frontend:
+    build:
+      context: ./frontend-crm-main
+      dockerfile: Dockerfile
+      args:
+        FRONTEND_API_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+
+volumes:
+  db_data:
